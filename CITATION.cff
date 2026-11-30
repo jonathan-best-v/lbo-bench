@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this benchmark, please cite the paper below."
+title: "LBO-Bench: a benchmark for LLM leveraged buyout modeling"
+authors:
+  - family-names: Vidal
+    given-names: Jonathan
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/jonathan-best-v/lbo-bench"
+preferred-citation:
+  type: article
+  title: "Analysis of Frontier Large Language Models (LLMs) in Financial Leveraged Buyout (LBO) Modeling"
+  authors:
+    - family-names: Vidal
+      given-names: Jonathan
+  year: 2026

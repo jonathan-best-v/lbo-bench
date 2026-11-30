@@ -1,0 +1,2 @@
+# Only needed for scripts/build_dataset.py. Everything else uses the standard library.
+openpyxl>=3.1
