@@ -57,7 +57,7 @@ The eleven required outputs, in dependency order:
 
 ## Quick start
 
-Python 3.9 or newer. The parser, scorer, engine, and tests use only the standard library.
+Python 3. Tested on 3.12 and the current release. The parser, scorer, engine, and tests use only the standard library.
 
 ```bash
 git clone https://github.com/jonathan-best-v/lbo-bench.git
