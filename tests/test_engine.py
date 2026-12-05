@@ -63,6 +63,8 @@ class EngineTests(unittest.TestCase):
         c = CaseInputs(1000, 200, 0, 0, 0, 0, 0.0, 10, 1, 0.05, 0, 3, 0.10, 0, 1.0, 0, 0, 10, 3)
         o = solve(c)
         # Year 1 cash of 130 is swept into Tranche A (200) before Tranche B (600).
+        # This assertion also checks interest timing: both charges use opening debt.
+        # For example, 10% on $80m opening debt is $8m, versus $6m on $60m closing debt.
         self.assertAlmostEqual(o.cash_available_by_year[0], 200 - 10 - 60)
         self.assertLess(o.debt_at_exit, 800)
 
