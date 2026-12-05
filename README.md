@@ -133,10 +133,9 @@ Every prompt states these conventions, and the ground truth follows them:
 The ground truth also uses these standard definitions, which the prompt does not spell out:
 
 - Sponsor equity equals purchase enterprise value plus transaction and financing fees, less initial debt.
-
-  For a $100m acquisition with $3m in transaction and financing fees and $60m in new debt, total uses are $100m + $3m = $103m. Sponsor equity is $103m − $60m = $43m, so total sources are $60m + $43m = $103m. With fees removed and debt held at $60m, uses fall to $100m and sponsor equity falls to $100m − $60m = $40m, bringing total sources to $60m + $40m = $100m.
-
 - With no interim distributions, IRR equals MOIC to the power of one over the holding period, minus one. When exit equity is zero, IRR is negative 100%.
+
+For a $100m acquisition with $3m in transaction and financing fees and $60m in new debt, total uses are $100m + $3m = $103m. Sponsor equity is $103m − $60m = $43m, so total sources are $60m + $43m = $103m. With fees removed and debt held at $60m, uses fall to $100m and sponsor equity falls to $100m − $60m = $40m, bringing total sources to $60m + $40m = $100m.
 
 ## Prompt versions
 
