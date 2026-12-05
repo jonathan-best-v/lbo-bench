@@ -28,6 +28,10 @@ Full-case accuracy from the paper, one trial per model per case, 300 observation
 
 All three models were near perfect on the opening calculations and much weaker once debt repayment had to be linked to exit equity and returns. The full tables are in [results/published-results.md](results/published-results.md).
 
+## Results wanted
+
+New runs on other models are welcome. See the [call for results](https://github.com/jonathan-best-v/lbo-bench/issues/1) to claim a model, and [CONTRIBUTING.md](CONTRIBUTING.md) for the steps.
+
 ## The case set
 
 | Tier | Cases | Debt structure | Repayment | Operating build |
@@ -39,7 +43,7 @@ All three models were near perfect on the opening calculations and much weaker o
 - 100 synthetic cases, generated with random seed 4902960.
 - 10 adverse cases with poor outcomes for the sponsor, including 3 where exit equity is zero.
 - Holding periods of 3, 5, or 7 years.
-- Every prompt is 279 words and uses the same fixed wording. No few-shot examples, no chain-of-thought request, no role instructions.
+- Every prompt uses the same fixed wording: 279 words in version 1.0 and 329 words in version 1.1. No few-shot examples, no chain-of-thought request, no role instructions.
 
 The eleven required outputs, in dependency order:
 
@@ -63,7 +67,7 @@ Python 3. Tested on 3.12 and the current release. The parser, scorer, engine, an
 git clone https://github.com/jonathan-best-v/lbo-bench.git
 cd lbo-bench
 
-python -m unittest discover -s tests -t .     # 41 tests
+python -m unittest discover -s tests -t .     # 45 tests
 python scripts/verify_ground_truth.py          # engine vs stored answers
 ```
 
@@ -75,11 +79,13 @@ VERIFIED. 100 cases, 2246 comparisons, 0 mismatches, relative tolerance 1e-08
 
 ## Run the benchmark on a model
 
-1. Get the prompts. Each record in `data/cases.jsonl` has a `prompt` field. To write them out as one text file per case:
+1. Get the prompts. To write them out as one text file per case:
 
    ```bash
    python scripts/export_prompts.py prompts_out/
    ```
+
+   This writes version 1.1, the current prompt set. Add `--version 1.0` for the set used in the paper.
 
 2. Send each prompt to the model in a fresh conversation. One case per conversation. Do not ask the model to explain, reconsider, or repair an answer. The first complete response is final.
 
@@ -93,6 +99,8 @@ VERIFIED. 100 cases, 2246 comparisons, 0 mismatches, relative tolerance 1e-08
    ```bash
    python scripts/score.py responses.jsonl --name my-model --out results/my-model
    ```
+
+   Add `--prompt-version 1.0` if the responses came from the version 1.0 prompts. The version is recorded in the summary.
 
    This prints full-case accuracy, accuracy by tier, adverse-case accuracy, line-item accuracy, and the primary error origin distribution. It also writes a per-case CSV and a summary JSON.
 
@@ -114,44 +122,55 @@ To check sensitivity to the currency tolerance, pass `--currency-tol`, for examp
 
 ## Modeling conventions
 
-The prompt states these conventions, and the ground truth follows them:
+Every prompt states these conventions, and the ground truth follows them:
 
 - Revenue grows at the same annual rate as EBITDA.
 - Interest is calculated on beginning-of-year debt.
 - Unlevered taxes are based on positive EBIT. Levered taxes are based on positive EBIT less interest.
 - Mandatory amortization is paid before the cash sweep. Sweep payments are applied to Tranche A before Tranche B.
 - No minimum cash is held. Exit equity is floored at zero. There are no interim sponsor distributions.
+
+The ground truth also uses these standard definitions, which the prompt does not spell out:
+
 - Sponsor equity equals purchase enterprise value plus transaction and financing fees, less initial debt.
 - With no interim distributions, IRR equals MOIC to the power of one over the holding period, minus one. When exit equity is zero, IRR is negative 100%.
 
-The ground truth also applies two conventions that the prompt text does not spell out. Anyone using the benchmark should know about them:
+## Prompt versions
 
-1. Cash available for debt repayment is floored at zero. A year with negative cash flow after taxes and interest reports zero.
-2. Mandatory amortization is limited by the cash available in that year. If cash is short, the unpaid amortization stays in the debt balance.
+The ground truth is identical for both versions. Only the prompt text differs.
 
-These two conventions change the answer in 14 of the 100 cases: LBO-043, 044, 047, 058, 059, 060, 066, 069, 072, 078, 085, 093, 098, and 099. A model that pays full mandatory amortization regardless of cash will be marked wrong on those cases from the cash available line onward. Results on this subset should be read with that in mind. A future version of the prompt will state both conventions explicitly.
+- **Version 1.0** is the prompt set used in the paper. It leaves two conventions implicit that the ground truth applies: cash available for debt repayment is floored at zero, and mandatory amortization is limited by the cash available that year. These change the answer in 14 of the 100 cases: LBO-043, 044, 047, 058, 059, 060, 066, 069, 072, 078, 085, 093, 098, and 099. A model that pays full mandatory amortization regardless of cash is marked wrong on those cases from the cash available line onward.
+- **Version 1.1** adds three sentences that state these conventions and define cash available for debt repayment. Nothing else changes. Use version 1.1 for new results.
+
+The added text, inserted after "There are no interim sponsor distributions.":
+
+> Cash available for debt repayment equals EBITDA less capital expenditures, the change in net working capital, levered taxes, and interest, floored at zero. Mandatory amortization is limited by the cash available that year and is paid on Tranche A before Tranche B. Any unpaid amortization remains in the debt balance.
+
+Results from the two versions should be reported separately. Version 1.0 results are comparable to the paper.
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
 | `data/LBO-Cases-100.xlsx` | The original case workbook: design summary, case inputs, exact prompts, ground truth, descriptive statistics |
-| `data/cases.jsonl` | The same cases in machine-readable form, one record per case |
+| `data/cases.jsonl` | The same cases in machine-readable form, one record per case, with the version 1.0 prompts |
+| `data/prompts-v1.1.jsonl` | The version 1.1 prompts |
 | `lbo_bench/engine.py` | Reference LBO engine that reproduces the ground truth |
 | `lbo_bench/parser.py` | Extracts the eleven outputs from raw response text |
 | `lbo_bench/scoring.py` | Tolerances, full-case scoring, primary error origin, summaries |
 | `scripts/verify_ground_truth.py` | Recomputes all 2,246 ground truth values and compares them |
 | `scripts/score.py` | Scores a set of model responses |
 | `scripts/export_prompts.py` | Writes one prompt file per case |
+| `scripts/build_prompts.py` | Builds the version 1.1 prompts from version 1.0 |
 | `scripts/build_dataset.py` | Rebuilds `cases.jsonl` from the workbook (needs `openpyxl`) |
-| `tests/` | 41 unit tests for the engine, parser, and scorer |
+| `tests/` | 45 unit tests for the engine, parser, scorer, and prompt versions |
 | `results/published-results.md` | Result tables from the paper |
 
 ## Scope and limitations
 
 - The cases are synthetic, not live transactions. This allows a verified answer key and avoids confidentiality problems.
 - The operating model is compact. It does not include purchase accounting, revolvers, minimum cash, add-on acquisitions, management rollover, dividend recapitalizations, or covenant testing.
-- The published results used one response per model per case through each provider's web interface, so they do not measure variation across repeated attempts and reflect one collection window.
+- The published results used the version 1.0 prompts and one response per model per case through each provider's web interface, so they do not measure variation across repeated attempts and reflect one collection window.
 - The raw model responses from the paper's collection are not included in this release.
 - The engine in this repository is a reference implementation that reconciles exactly with the published ground truth. The parser and scorer implement the rules described in the paper.
 - The benchmark tests text answers, not agents that build spreadsheets or run code.

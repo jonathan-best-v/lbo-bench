@@ -4,7 +4,7 @@ title: "LBO-Bench: a benchmark for LLM leveraged buyout modeling"
 authors:
   - family-names: Vidal
     given-names: Jonathan
-version: 1.0.0
+version: 1.1.0
 license: MIT
 repository-code: "https://github.com/jonathan-best-v/lbo-bench"
 preferred-citation:
