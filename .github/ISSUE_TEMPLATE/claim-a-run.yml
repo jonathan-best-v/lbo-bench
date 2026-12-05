@@ -1,0 +1,31 @@
+name: Claim a benchmark run
+description: Reserve a model so two people do not run the same one.
+title: "Run: <model and setting>"
+labels: ["help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [call for results](https://github.com/jonathan-best-v/lbo-bench/issues/1) first to see which models are taken. The steps are in CONTRIBUTING.md.
+  - type: input
+    id: model
+    attributes:
+      label: Model and setting
+      description: Provider, model, and setting, for example reasoning level.
+    validations:
+      required: true
+  - type: dropdown
+    id: interface
+    attributes:
+      label: Interface
+      options:
+        - Website
+        - API
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Expected completion date
+    validations:
+      required: false
