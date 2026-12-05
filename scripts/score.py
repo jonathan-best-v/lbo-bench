@@ -9,7 +9,9 @@ Responses can be supplied in either form:
     python scripts/score.py path/to/response_dir --out results/my-model
 
 A case with no response is scored incorrect. Optional --currency-tol sets the
-relative currency tolerance (default 0.001, which is 0.1%).
+relative currency tolerance (default 0.001, which is 0.1%). --prompt-version
+records which prompt set produced the responses (default 1.1). The ground truth
+is the same for both versions.
 """
 
 from __future__ import annotations
@@ -19,7 +21,7 @@ import csv
 import json
 import os
 
-from _common import load_cases
+from _common import CURRENT_PROMPT_VERSION, PROMPT_FILES, load_cases
 from lbo_bench.scoring import CATEGORIES, CURRENCY_REL_TOL, score_case, summarize
 
 
@@ -46,6 +48,7 @@ def main() -> None:
     ap.add_argument("--name", default="model", help="label for the model being scored")
     ap.add_argument("--out", default=None, help="output path prefix for the CSV and JSON")
     ap.add_argument("--currency-tol", type=float, default=CURRENCY_REL_TOL)
+    ap.add_argument("--prompt-version", default=CURRENT_PROMPT_VERSION, choices=sorted(PROMPT_FILES))
     args = ap.parse_args()
 
     cases = load_cases()
@@ -53,10 +56,11 @@ def main() -> None:
     scored = [score_case(responses.get(c["case_id"]), c, args.currency_tol) for c in cases]
     summary = summarize(scored)
     summary["model"] = args.name
+    summary["prompt_version"] = args.prompt_version
     summary["currency_rel_tol"] = args.currency_tol
     summary["cases_without_response"] = sum(c["case_id"] not in responses for c in cases)
 
-    print(f"Model: {args.name}")
+    print(f"Model: {args.name}  (prompt version {args.prompt_version})")
     print(f"Full-case accuracy: {summary['full_case_correct']} of {summary['cases']} "
           f"({summary['full_case_accuracy']:.1%})")
     for tier, t in summary["by_tier"].items():
