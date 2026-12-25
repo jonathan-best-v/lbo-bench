@@ -68,6 +68,47 @@ class EngineTests(unittest.TestCase):
         self.assertAlmostEqual(o.cash_available_by_year[0], 200 - 10 - 60)
         self.assertLess(o.debt_at_exit, 800)
 
+    def test_sweep_crosses_tranche_a_boundary(self):
+        for sweep, expected_debt, expected_cash_y2 in (
+            (3, 8, 7),
+            (5, 6, 7.25),
+        ):
+            with self.subTest(sweep=sweep):
+                c = CaseInputs(
+                    ltm_revenue=100,
+                    ltm_ebitda=8,
+                    growth=0,
+                    capex_pct_revenue=0,
+                    da_pct_revenue=0,
+                    nwc_pct_revenue_change=0,
+                    tax_rate=0,
+                    entry_multiple=10,
+                    tranche_a_turns=0.5,
+                    tranche_a_rate=0.25,
+                    tranche_a_amort=0.25,
+                    tranche_b_turns=1,
+                    tranche_b_rate=0.125,
+                    tranche_b_amort=0,
+                    cash_sweep=sweep / 5,
+                    transaction_fees=0,
+                    financing_fees=0,
+                    exit_multiple=10,
+                    holding_period=1,
+                )
+                o = solve(c)
+                self.assertAlmostEqual(o.cash_available_by_year[0], 6)
+                self.assertAlmostEqual(o.debt_at_exit, expected_debt)
+                self.assertAlmostEqual(
+                    o.initial_debt - o.debt_at_exit, 1 + sweep
+                )
+
+                from dataclasses import replace
+
+                o_y2 = solve(replace(c, holding_period=2))
+                self.assertAlmostEqual(
+                    o_y2.cash_available_by_year[1], expected_cash_y2
+                )
+
     def test_negative_cash_is_floored_and_repays_nothing(self):
         c = CaseInputs(1000, 100, 0, 0.09, 0, 0, 0.25, 10, 6, 0.12, 0.05, 0, 0, 0, 0, 0, 0, 10, 3)
         o = solve(c)
