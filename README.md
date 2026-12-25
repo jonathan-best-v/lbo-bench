@@ -137,6 +137,19 @@ The ground truth also uses these standard definitions, which the prompt does not
 
 For a $100m acquisition with $3m in transaction and financing fees and $60m in new debt, total uses are $100m + $3m = $103m. Sponsor equity is $103m − $60m = $43m, so total sources are $60m + $43m = $103m. With fees removed and debt held at $60m, uses fall to $100m and sponsor equity falls to $100m − $60m = $40m, bringing total sources to $60m + $40m = $100m.
 
+### Working-capital sign convention
+
+The reference engine (`lbo_bench/engine.py`) subtracts the change in net working capital (`d_nwc`) when calculating unlevered free cash flow and cash available for debt repayment. A positive change is a build that consumes cash; a negative change is a release that generates cash.
+
+For example, assume EBITDA of $20m, unlevered cash taxes of $4m, and capital expenditures of $5m. All amounts below are in $mm.
+
+| Scenario | EBITDA | Cash taxes | Capex | Change in NWC | Unlevered free cash flow |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Working-capital build | 20 | 4 | 5 | +2 | 20 - 4 - 5 - 2 = 9 |
+| Working-capital release | 20 | 4 | 5 | -2 | 20 - 4 - 5 - (-2) = 13 |
+
+The release produces $4m more free cash flow than the build ($13m - $9m = $4m). The same working-capital sign convention applies when calculating cash available for debt repayment, before accounting for interest, levered taxes, and the zero floor.
+
 ## Prompt versions
 
 The ground truth is identical for both versions. Only the prompt text differs.
